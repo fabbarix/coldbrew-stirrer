@@ -1,26 +1,33 @@
 // Covers and motor mounting parts.
 
-// Closed cup under the deck floor that the motor's encoder end drops into.
+// Closed cup under the deck floor for the motor's encoder end. The cavity is
+// wider than the motor so the encoder board, its plug and the cable fit; the
+// cable comes up through the gap in front of the motor.
 cup_wall = 2;
 cup_flange_t = 2;
+cup_x0 = mc_x0 - 1;
+cup_x1 = motor_pos[0] + n20_t / 2 + enc_overhang + 5;
+cup_hw = n20_w / 2 + enc_side_clear + 0.5;
+cup_z0 = z_motor0 - enc_plug_clear;
+cup_flange_hw = cover_dowel_pos[1][1] + 4.5;
 module motor_cup() {
     difference() {
         union() {
             // flange against the underside of the floor
-            translate([mb_x0, -mb_hw, ring_plate - cup_flange_t])
-                cube([mb_x1 - mb_x0 + 5, 2 * mb_hw, cup_flange_t]);
-            translate([mc_x0 - cup_wall, -mc_hw - cup_wall, z_motor0 - cup_wall])
-                cube([mb_x1 - mc_x0 + 2 * cup_wall, 2 * (mc_hw + cup_wall), ring_plate - z_motor0 + cup_wall - eps]);
+            translate([cup_x0 - cup_wall, -cup_flange_hw, ring_plate - cup_flange_t])
+                cube([cup_x1 - cup_x0 + 2 * cup_wall, 2 * cup_flange_hw, cup_flange_t]);
+            translate([cup_x0 - cup_wall, -cup_hw - cup_wall, cup_z0 - cup_wall])
+                cube([cup_x1 - cup_x0 + 2 * cup_wall, 2 * (cup_hw + cup_wall), ring_plate - cup_z0 + cup_wall - eps]);
         }
-        translate([mc_x0, -mc_hw, z_motor0])
-            cube([mb_x1 - mc_x0, 2 * mc_hw, ring_plate - z_motor0 + 1]);
-        for (s = [-1, 1]) translate([cup_screw_x, s * clamp_screw_y, ring_plate - cup_flange_t - 1])
+        translate([cup_x0, -cup_hw, cup_z0])
+            cube([cup_x1 - cup_x0, 2 * cup_hw, ring_plate - cup_z0 + 1]);
+        for (p = cover_dowel_pos) translate([p[0], p[1], ring_plate - cup_flange_t - 1])
             cylinder(d = m3_clear_d, h = cup_flange_t + 2);
     }
 }
 
 module motor_cup_print() {
-    translate([-motor_pos[0], 0, ring_plate]) rotate([180, 0, 0]) motor_cup();
+    translate([0, 0, ring_plate]) rotate([180, 0, 0]) motor_cup();
 }
 
 // Saddle plate that closes the motor block and presses the motor back.
@@ -31,7 +38,7 @@ module motor_clamp() {
         union() {
             translate([mb_x1, -mb_hw, z0]) cube([clamp_t, 2 * mb_hw, h]);
             // pad that reaches through the wire gap to the motor; wires pass either side
-            translate([mb_x1 - motor_wire_gap + 0.3, -3, z0 + 3]) cube([motor_wire_gap, 6, h - 3]);
+            translate([mb_x1 - motor_wire_gap + 0.3, -3, z0 + 3]) cube([motor_wire_gap, 6, z_face - 0.3 - z0 - 3]);
         }
         for (s = [-1, 1], z = clamp_screw_z)
             translate([mb_x1 - 1, s * clamp_screw_y, z]) rotate([0, 90, 0])

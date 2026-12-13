@@ -9,11 +9,13 @@ include <lib/BOSL2/threading.scad>
 
 /* [Part] */
 // Which part to show. "assembly" is a preview only, never print it.
-part = "assembly"; // [assembly, rim_ring, deck, motor_cup, motor_clamp, gear_cover, electronics_cover, spindle, gear, pinion, bearing_spacer, drip_skirt, collet, collet_nut, screw_knob, screw_pad, button_plunger, stand, coupon]
+part = "assembly"; // [assembly, illustration, rim_ring, deck, motor_cup, motor_clamp, gear_cover, electronics_cover, spindle, gear, pinion, bearing_spacer, drip_skirt, collet, collet_nut, screw_knob, screw_pad, button_plunger, stand, coupon]
 // Cut the assembly in half to see inside.
 section_view = false;
 // Show the pot, whisk, motor and bearings in the assembly.
 show_ghosts = true;
+// Build-guide picture to draw when part = "illustration" (0 = exploded view).
+illustration_step = 0;
 
 /* [Pot] */
 // Outer diameter of the pot at the rim.
@@ -69,8 +71,10 @@ include <parts/drivetrain.scad>
 include <parts/covers.scad>
 include <parts/accessories.scad>
 include <assembly.scad>
+include <illustrations.scad>
 
 if (part == "assembly") assembly();
+else if (part == "illustration") illustration(illustration_step);
 else if (part == "rim_ring") rim_ring_print();
 else if (part == "deck") deck();
 else if (part == "motor_cup") motor_cup_print();

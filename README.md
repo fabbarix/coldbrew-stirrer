@@ -6,6 +6,8 @@ A 3D-printed motorised lid that stirs cold brew in short bursts. A metal whisk h
 
 Status: first CAD version, not yet printed. Firmware not started.
 
+**[Build guide](docs/BUILDING.md)**: what each part does, step-by-step assembly with pictures, and the wiring diagram.
+
 ## Layout
 
 | Path | Contents |
@@ -15,6 +17,8 @@ Status: first CAD version, not yet printed. Firmware not started.
 | `cad/parts/` | One file per part group |
 | `cad/lib/BOSL2` | BOSL2 library (git submodule) |
 | `cad/build.sh` | Exports every part to `cad/build/*.stl` |
+| `cad/render_docs.sh` | Regenerates the build-guide pictures in `docs/img/` |
+| `docs/BUILDING.md` | Build guide |
 | `firmware/` | ESP-IDF firmware (placeholder) |
 
 ## Building the models
@@ -37,7 +41,7 @@ Print in PETG unless noted. All parts are oriented for printing without supports
 | `coupon` | 1 | Print first; tune the Fit parameters until bearings and pins fit |
 | `rim_ring` | 1 | Pot-specific; straddles the rim, notch keys onto the pot handle |
 | `deck` | 1 | Bearing tower, motor block, gear and electronics compartments |
-| `motor_cup` | 1 | Closed cup under the deck for the motor's encoder end |
+| `motor_cup` | 1 | Closed cup under the deck for the motor's encoder board and plug |
 | `motor_clamp` | 1 | Holds the motor in its block |
 | `spindle` | 1 | Hollow; threaded both ends; print 4+ perimeters |
 | `gear`, `pinion` | 1 each | Herringbone, module 1, 48 and 16 teeth |
@@ -52,7 +56,7 @@ Print in PETG unless noted. All parts are oriented for printing without supports
 
 ## Hardware
 
-- N20 gear motor, 6 V, 298:1, with hall encoder (6-wire)
+- N20 gear motor, 6 V, 298:1 or 380:1, with encoder board and 6-pin lead (30.5 mm from gearbox face to connector)
 - DRV8833 driver module, ESP32-C6 mini board, 470 µF capacitor
 - 2 × stainless 6803-2RS bearings (17 × 26 × 5 mm), 1 × MR63ZZ (3 × 6 × 2.5 mm)
 - 4 × steel dowel pins 3 × 8 mm

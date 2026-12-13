@@ -29,7 +29,10 @@ module ghost_whisk() {
 
 module ghost_hardware() {
     color("DimGray") at_motor() {
-        translate([-n20_t / 2, -n20_w / 2, z_motor0]) cube([n20_t, n20_w, n20_len]);
+        translate([-n20_t / 2, -n20_w / 2, z_motor0 + 6]) cube([n20_t, n20_w, n20_len - 6]);
+        // encoder board and connector
+        translate([-n20_t / 2, -n20_w / 2, z_motor0 + 4.5]) cube([n20_t + enc_overhang, n20_w, 1.6]);
+        translate([n20_t / 2 + enc_overhang - 5, -5, z_motor0]) cube([4.5, 10, 4.5]);
         translate([0, 0, z_motor0 + n20_len]) cylinder(d = n20_shaft_d, h = n20_shaft_len);
     }
     color("SteelBlue") {

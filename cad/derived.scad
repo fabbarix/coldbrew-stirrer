@@ -14,10 +14,16 @@ insert_len = 5.5;
 // N20 gear motor with encoder
 n20_w = 12;          // across the flats' long side (Y)
 n20_t = 10;          // across the flats (X)
-n20_len = 33;        // encoder end to gearbox face
+n20_len = 30.5;      // gearbox face to the end of the encoder connector
 n20_shaft_d = 3;
 n20_shaft_flat = 2.5;
 n20_shaft_len = 10;
+n20_boss_d = 5.5;    // clearance hole for the output bushing
+// Encoder board on the back of the motor. It is wider than the motor and
+// overhangs toward +X (the electronics side), where the cable also leaves.
+enc_overhang = 8.5;  // board beyond the motor body
+enc_plug_clear = 6;  // room under the connector for the plug and cable bend
+enc_side_clear = 7;  // extra cup width each side of the motor (Y)
 
 // Controller board (ESP32-C6 mini) and driver
 board_size = [23.5, 18, 1.6];
@@ -79,9 +85,10 @@ collet_seat_depth = 8;
 collet_top_d = 18;
 
 // ---- Motor and gear levels ----
-motor_well = 14;                          // motor sits this far below the deck floor
-z_motor0 = zF - motor_well;
-z_gear0 = z_motor0 + n20_len + 1.5;       // underside of both gears
+gear_plane_h = 20.5;                      // underside of both gears above the deck floor
+z_gear0 = zF + gear_plane_h;
+z_face = z_gear0 - 1.5;                   // motor gearbox face
+z_motor0 = z_face - n20_len;              // lowest point of the motor (encoder connector)
 z_gear1 = z_gear0 + gear_thick;
 gear_hub_h = 0.8;
 z_brg_hi1 = z_gear0 - gear_hub_h;         // top of upper bearing
@@ -99,13 +106,13 @@ gearbox_clear = 2;
 z_gearwall1 = z_gear1 + 0.5;              // top of gear compartment wall
 gear_cover_t = 3.2;
 motor_block_side = 6.5;                   // side walls take the clamp inserts
-motor_block_back = 3;
+motor_block_back = 2.4;
 motor_wire_gap = 3;
-motor_block_top = z_gear0 - 3.5;
+motor_stop_t = 1.2;                       // lip over the gearbox face; sets motor height
+motor_block_top = z_face + motor_stop_t;
 clamp_t = 3;
 clamp_screw_y = n20_w / 2 + motor_block_side / 2;
 clamp_screw_z = [zF + 6, zF + 13];
-cup_screw_x = motor_pos[0];
 
 gearbox_motor_r = 18;                     // gear compartment radius around the motor
 elec_x0 = motor_pos[0] + gearbox_motor_r + 2 * wall;

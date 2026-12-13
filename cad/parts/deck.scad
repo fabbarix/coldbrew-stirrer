@@ -42,7 +42,7 @@ module deck() {
                 gearbox_outline();
             }
             // posts for the gear cover: two dowels by the pinion, two screws by the gear
-            for (p = cover_dowel_pos) translate([p[0], p[1], zF]) cylinder(d = 7, h = z_gearwall1 - zF);
+            for (p = cover_dowel_pos) translate([p[0], p[1], zF]) cylinder(d = 8, h = z_gearwall1 - zF);
             for (p = cover_screw_pos) translate([p[0], p[1], zF]) cylinder(d = 8, h = z_gearwall1 - zF);
             // motor block
             translate([mb_x0, -mb_hw, zF]) cube([mb_x1 - mb_x0, 2 * mb_hw, motor_block_top - zF]);
@@ -69,19 +69,20 @@ module deck() {
             translate([0, 0, zF]) cylinder(d = b6803_od + bearing_clear, h = z_brg_hi1 - zF + 1);
             translate([0, 0, ring_plate - 1]) cylinder(d = b6803_od - 4.5, h = deck_floor + 2);
         }
-        // motor cavity, open toward +X and through the floor into the motor cup
+        // motor cavity, open toward +X and through the floor into the motor cup.
+        // The motor goes in from below and stops against the lip over its gearbox face.
         translate([mc_x0, -mc_hw, zF - eps])
-            cube([mb_x1 - mc_x0 + 1, 2 * mc_hw, motor_block_top - zF + 1]);
+            cube([mb_x1 - mc_x0 + 1, 2 * mc_hw, z_face - zF + eps]);
+        translate([motor_pos[0], motor_pos[1], z_face - 1]) cylinder(d = n20_boss_d, h = motor_stop_t + 2);
         translate([mc_x0, -mc_hw, ring_plate - 1])
             cube([mb_x1 - mc_x0, 2 * mc_hw, deck_floor + 2]);
         // clamp inserts in the block's front face
         for (s = [-1, 1], z = clamp_screw_z)
             translate([mb_x1 - insert_len - 0.5, s * clamp_screw_y, z]) rotate([0, 90, 0])
                 cylinder(d = insert_d, h = insert_len + 1);
-        // motor cup inserts from underneath
-        for (s = [-1, 1])
-            translate([cup_screw_x, s * clamp_screw_y, ring_plate - eps])
-                cylinder(d = insert_d, h = insert_len + 0.5);
+        // motor cup inserts from underneath, in the base of the dowel posts
+        for (p = cover_dowel_pos) translate([p[0], p[1], ring_plate - eps])
+            cylinder(d = insert_d, h = deck_floor + insert_len + 0.5);
         // gear cover dowels and inserts
         for (p = cover_dowel_pos) translate([p[0], p[1], z_gearwall1 - dowel_len + 2.5])
             cylinder(d = dowel_d - 0.05, h = dowel_len);
