@@ -93,7 +93,7 @@ module bearing_spacer() {
 
 // Threads onto the spindle's lower end: retains it against the lower bearing
 // and sheds drips away from the floor opening.
-skirt_r = 18;
+skirt_r = variant == "orbital" ? 14 : 18;   // orbital: must clear the deck opening as it circles
 module drip_skirt() {
     hub_r = inner_race_d / 2;
     z_cone1 = ring_plate - 1;             // where the hub turns into the cone

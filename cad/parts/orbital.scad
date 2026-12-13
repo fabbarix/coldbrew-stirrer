@@ -19,13 +19,20 @@ o_motor_r = o_tt_pr + o_pinion_teeth * o_mod / 2;
 o_motor_ang = 90;
 o_backlash = 0.15;
 
-// centring lip on the deck, groove under the turntable, sliding track
-o_lip_r0 = o_tt_pr - 5.8;
+// The turntable rides on MR63ZZ rollers: each bearing turns on a dowel pin
+// lying radially in the deck floor and runs in a groove under the turntable.
+// A printed lip only keeps the turntable centred.
+o_slide_gap = orb_dz - deck_floor;                  // turntable underside above the deck floor
+o_rollers = 6;
+o_roller_angles = [for (i = [0 : o_rollers - 1]) i * 360 / o_rollers];   // keep clear of the motor at 90
+o_roller_r = o_tt_pr - 3.55;                        // centre of the bearing
+o_pin_r0 = o_roller_r - mr63_h / 2 - 1.2;           // pin runs from here outward
+o_pin_z = zF + o_slide_gap - 0.2 - dowel_d / 2;     // pin axis: pin top just under the turntable
+o_roller_top = o_pin_z + mr63_od / 2;
+o_lip_r0 = o_pin_r0 - 1.4;
 o_lip_r1 = o_lip_r0 + 1.2;
-o_lip_h = 1.5;
-o_track_r0 = o_lip_r1 + 0.8;
-o_track_r1 = o_tt_pr - 2;
-o_slide_gap = 0.3;                                  // = orb_dz - deck_floor
+o_lip_h = o_slide_gap + 1.2;
+o_pad_h = o_slide_gap - 0.3;                        // cheeks that keep the pins in their grooves
 
 // housing
 o_wall_t = 2;
@@ -79,9 +86,12 @@ module orbital_deck() {
                 o_outline();
                 o_outline(o_wall_t);
             }
-            // centring lip and sliding track for the turntable
+            // centring lip for the turntable
             translate([0, 0, zF]) linear_extrude(o_lip_h) difference() { circle(r = o_lip_r1); circle(r = o_lip_r0); }
-            translate([0, 0, zF]) linear_extrude(o_slide_gap) difference() { circle(r = o_track_r1); circle(r = o_track_r0); }
+            // cheeks either side of each roller that hold its pin
+            for (a = o_roller_angles) rotate(a) translate([o_pin_r0 - 0.2, -3.5, zF]) cube([dowel_len + 1.2, 7, o_pad_h]);
+            // raised seat for the motor shaft bearing
+            at_o_motor(zF) cylinder(d = 9, h = o_slide_gap - 0.1);
             // pillars for the ring gear plate
             for (a = o_pillar_angles) rotate(a) translate([o_pillar_r, 0, zF]) cylinder(d = 9, h = wall_h);
             // motor: side walls, shelf and pocket
@@ -117,7 +127,14 @@ module orbital_deck() {
             translate([-(n20_w / 2 + 0.15), -(n20_t / 2 + 0.15), o_z_mface])
                 cube([n20_w + 0.3, n20_t + 0.3, o_z_plate0 - o_z_mface + 1]);
             translate([0, 0, o_z_mface - o_shelf_t - 1]) cylinder(d = n20_boss_d, h = o_shelf_t + 2);
-            translate([0, 0, zF - mr63_h]) cylinder(d = mr63_od + bearing_clear, h = mr63_h + eps);
+            translate([0, 0, zF + o_slide_gap - 0.1 - mr63_h]) cylinder(d = mr63_od + bearing_clear, h = mr63_h + eps);
+        }
+        // rollers: a slot through the floor for the bearing, a groove for its pin
+        for (a = o_roller_angles) rotate(a) {
+            translate([o_roller_r - mr63_h / 2 - 0.25, -(mr63_od + 1) / 2, ring_plate - 1])
+                cube([mr63_h + 0.5, mr63_od + 1, deck_floor + o_pad_h + 2]);
+            hull() for (z = [o_pin_z, zF + o_pad_h + 1]) translate([o_pin_r0, 0, z]) rotate([0, 90, 0])
+                cylinder(d = dowel_d - 0.05, h = dowel_len + 0.4, $fn = 24);
         }
         // USB-C opening above the pot handle
         translate([o_bay_x1 - eps, -usb_c_slot[0] / 2, board_z + board_size[2] - 0.4])
@@ -137,9 +154,14 @@ module turntable() {
         translate([-o_orbit, 0, zF]) cylinder(d = b6803_od + bearing_clear, h = z_brg_hi1 - zF + 1);
         translate([-o_orbit, 0, ring_plate - 1]) cylinder(d = b6803_od - 4.5, h = deck_floor + 2);
         // groove that rides over the deck's centring lip
-        translate([0, 0, ring_plate - eps]) linear_extrude(o_lip_h + 0.3) difference() {
+        translate([0, 0, ring_plate - eps]) linear_extrude(o_lip_h - o_slide_gap + 0.3) difference() {
             circle(r = o_lip_r1 + 0.25);
             circle(r = o_lip_r0 - 0.25);
+        }
+        // track that runs on the rollers
+        translate([0, 0, ring_plate - eps]) linear_extrude(o_roller_top - (zF + o_slide_gap) + eps) difference() {
+            circle(r = o_roller_r + mr63_h / 2 + 0.25);
+            circle(r = o_roller_r - mr63_h / 2 - 0.25);
         }
     }
 }
@@ -253,11 +275,22 @@ module o_spindle_group() {
     color("Peru") translate([0, 0, z_head1 - nut_thread_h + 1]) collet_nut();
 }
 
+module o_rollers_ghost() {
+    for (a = o_roller_angles) rotate(a) {
+        translate([o_roller_r - mr63_h / 2, 0, o_pin_z]) rotate([0, 90, 0]) difference() {
+            cylinder(d = mr63_od, h = mr63_h);
+            translate([0, 0, -1]) cylinder(d = mr63_id, h = mr63_h + 2);
+        }
+        translate([o_pin_r0 + 0.2, 0, o_pin_z]) rotate([0, 90, 0]) cylinder(d = dowel_d, h = dowel_len);
+    }
+}
+
 module o_ghosts() {
     color("SteelBlue") translate([-o_orbit, 0, orb_dz]) for (z = [z_brg_lo0, z_brg_hi0]) translate([0, 0, z]) difference() {
         cylinder(d = b6803_od, h = b6803_h);
         translate([0, 0, -1]) cylinder(d = b6803_id, h = b6803_h + 2);
     }
+    color("SteelBlue") o_rollers_ghost();
     color("DimGray") at_o_motor() {
         translate([-n20_w / 2, -n20_t / 2, o_z_mface]) cube([n20_w, n20_t, n20_len - 6]);
         translate([0, 0, o_z_mface - n20_shaft_len]) cylinder(d = n20_shaft_d, h = n20_shaft_len);
@@ -279,7 +312,7 @@ module orbital_parts() {
         color("MediumPurple") ring_plate();
         color("Tan") motor_cap();
     }
-    color("Tomato") at_o_motor(zF + 0.4) drive_pinion();
+    color("Tomato") at_o_motor(zF + o_slide_gap + 0.1) drive_pinion();
     color("Black") translate([-(ring_or + thumb_boss_t) - 14, 0, thumb_z]) rotate([0, 90, 0]) screw_knob();
     if (show_ghosts) o_ghosts();
 }

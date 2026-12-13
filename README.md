@@ -72,8 +72,8 @@ Shared with the fixed variant: `coupon`, `coupon_threads`, `coupon_rim`, `rim_ri
 
 | Part | Qty | Notes |
 | --- | --- | --- |
-| `orbital_deck` | 1 | Fixed housing: floor, wall, motor shelf and pocket, board bay |
-| `turntable` | 1 | Carries the spindle bearings; 120 teeth on its edge |
+| `orbital_deck` | 1 | Fixed housing: floor with six roller seats, wall, motor shelf and pocket, board bay |
+| `turntable` | 1 | Carries the spindle bearings; runs on the rollers; 120 teeth on its edge |
 | `ring_plate` | 1 | Fixed 104-tooth internal gear; closes the housing and holds the turntable down |
 | `planet` | 1 | 24-tooth gear on the spindle, driven by two flats |
 | `drive_pinion` | 1 | 24-tooth pinion on the motor shaft |
@@ -83,8 +83,9 @@ Shared with the fixed variant: `coupon`, `coupon_threads`, `coupon_rim`, `rim_ri
 
 - N20 gear motor, 6 V, 298:1 or 380:1, with encoder board and 6-pin lead (30.5 mm from gearbox face to connector)
 - DRV8833 driver module, ESP32-C6 mini board, 470 µF capacitor
-- 2 × stainless 6803-2RS bearings (17 × 26 × 5 mm), 1 × MR63ZZ (3 × 6 × 2.5 mm)
-- 4 × steel dowel pins 3 × 8 mm (fixed variant only)
+- 2 × stainless 6803-2RS bearings (17 × 26 × 5 mm)
+- MR63ZZ bearings (3 × 6 × 2.5 mm): 1 for the fixed variant, 7 for the orbital (six carry the turntable)
+- Steel dowel pins 3 × 8 mm: 4 for the fixed variant, 6 for the orbital (roller axles)
 - M3 heat-set inserts (15 fixed, 12 orbital) and M3 screws; one M3 × 20 socket cap screw for the thumbscrew
 
 ## Releasing

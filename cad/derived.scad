@@ -140,7 +140,7 @@ assert(variant != "fixed" || spindle_offset + gear_or + gearbox_clear + wall <= 
 assert(whisk_handle_d + 2 <= spindle_bore && spindle_bore + 3 <= spindle_d - 2 * 0.8,
     "Whisk loop is too large to pass through the spindle bore.");
 // The orbital turntable rides this far above the fixed variant's floor level.
-orb_dz = variant == "orbital" ? deck_floor + 0.3 : 0;
+orb_dz = variant == "orbital" ? deck_floor + 1.3 : 0;
 assert(z_head1 + 3.5 + orb_dz <= whisk_top_z - whisk_loop_d + 0.01,
     str("Collet sits above the gripable part of the whisk handle (collet top z=", z_head1 + 3.5 + orb_dz,
         ", handle top z=", whisk_top_z, "). Reduce whisk_tip_gap or use a longer whisk."));
