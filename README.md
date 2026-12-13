@@ -64,6 +64,18 @@ Print in PETG unless noted. All parts are oriented for printing without supports
 - 4 × steel dowel pins 3 × 8 mm
 - M3 heat-set inserts (15) and M3 screws; one M3 × 20 socket cap screw for the thumbscrew
 
+## Releasing
+
+Push a commit to `main` whose subject line has this form and the Release workflow tags it and publishes the built files:
+
+```
+[RELEASE] [CAD] 0.1.0 - First CAD release
+[RELEASE] [FW] 0.1.0 - First firmware release
+[RELEASE] [BOTH] 0.2.0 - Matching hardware and firmware
+```
+
+`CAD` creates the tag `cad-v<version>` with STL and 3MF files attached; `FW` creates `fw-v<version>`; `BOTH` creates both. The version must be `x.y.z`. An empty commit works: `git commit --allow-empty -m "[RELEASE] [CAD] 0.1.0 - ..."`. Firmware releases will fail until there is firmware to build.
+
 ## Licence
 
 MIT

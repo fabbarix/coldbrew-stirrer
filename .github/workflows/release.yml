@@ -1,0 +1,90 @@
+name: Release
+
+# A push to main whose newest commit message starts with
+#   [RELEASE] [CAD] 0.1.0 - Comment
+#   [RELEASE] [FW] 0.1.0 - Comment
+#   [RELEASE] [BOTH] 0.1.0 - Comment
+# tags that commit (cad-v0.1.0 and/or fw-v0.1.0) and publishes a release
+# with the built files. Any other push does nothing here.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  parse:
+    runs-on: ubuntu-latest
+    outputs:
+      cad: ${{ steps.parse.outputs.cad }}
+      fw: ${{ steps.parse.outputs.fw }}
+      version: ${{ steps.parse.outputs.version }}
+      comment: ${{ steps.parse.outputs.comment }}
+    steps:
+      - id: parse
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          subject="${MESSAGE%%$'\n'*}"
+          re='^\[RELEASE\] \[(CAD|FW|BOTH)\] v?([0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?) - (.+)$'
+          if [[ "$subject" =~ $re ]]; then
+            scope="${BASH_REMATCH[1]}"
+            {
+              echo "version=${BASH_REMATCH[2]}"
+              echo "comment=${BASH_REMATCH[4]}"
+              [[ "$scope" == "CAD" || "$scope" == "BOTH" ]] && echo "cad=true" || echo "cad=false"
+              [[ "$scope" == "FW"  || "$scope" == "BOTH" ]] && echo "fw=true"  || echo "fw=false"
+            } >> "$GITHUB_OUTPUT"
+            echo "Release requested: $scope ${BASH_REMATCH[2]}"
+          elif [[ "$subject" == "[RELEASE]"* ]]; then
+            echo "::error::Commit starts with [RELEASE] but does not match '[RELEASE] [CAD|FW|BOTH] <x.y.z> - Comment'"
+            exit 1
+          else
+            echo "cad=false" >> "$GITHUB_OUTPUT"
+            echo "fw=false" >> "$GITHUB_OUTPUT"
+            echo "Not a release commit."
+          fi
+
+  cad:
+    needs: parse
+    if: needs.parse.outputs.cad == 'true'
+    runs-on: ubuntu-latest
+    env:
+      TAG: cad-v${{ needs.parse.outputs.version }}
+      COMMENT: ${{ needs.parse.outputs.comment }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Refuse to overwrite an existing release
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::Release $TAG already exists"
+            exit 1
+          fi
+      - name: Install OpenSCAD
+        run: sudo apt-get update && sudo apt-get install -y openscad
+      - name: Export STL and 3MF
+        run: cad/build.sh
+      - name: Tag and publish
+        run: |
+          cd cad/build
+          zip -q "../coldbrew-stirrer-$TAG-stl.zip" *.stl
+          zip -q "../coldbrew-stirrer-$TAG-3mf.zip" *.3mf
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" \
+            --notes "$COMMENT" --generate-notes \
+            ../coldbrew-stirrer-*.zip *.stl *.3mf
+
+  firmware:
+    needs: parse
+    if: needs.parse.outputs.fw == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build firmware
+        run: |
+          echo "::error::Firmware releases are not set up yet: firmware/ has no project to build."
+          exit 1
