@@ -76,7 +76,7 @@ jobs:
           zip -q "../coldbrew-stirrer-$TAG-3mf.zip" *.3mf
           gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" \
             --notes "$COMMENT" --generate-notes \
-            ../coldbrew-stirrer-*.zip *.stl *.3mf
+            ../coldbrew-stirrer-*.zip
 
   firmware:
     needs: parse

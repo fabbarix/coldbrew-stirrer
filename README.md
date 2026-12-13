@@ -74,7 +74,7 @@ Push a commit to `main` whose subject line has this form and the Release workflo
 [RELEASE] [BOTH] 0.2.0 - Matching hardware and firmware
 ```
 
-`CAD` creates the tag `cad-v<version>` with STL and 3MF files attached; `FW` creates `fw-v<version>`; `BOTH` creates both. The version must be `x.y.z`. An empty commit works: `git commit --allow-empty -m "[RELEASE] [CAD] 0.1.0 - ..."`. Firmware releases will fail until there is firmware to build.
+`CAD` creates the tag `cad-v<version>` with two zip bundles attached (STL and 3MF); `FW` creates `fw-v<version>`; `BOTH` creates both. The version must be `x.y.z`. An empty commit works: `git commit --allow-empty -m "[RELEASE] [CAD] 0.1.0 - ..."`. Firmware releases will fail until there is firmware to build.
 
 ## Licence
 
