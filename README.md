@@ -4,7 +4,7 @@ A 3D-printed motorised lid that stirs cold brew in short bursts. A metal whisk h
 
 ![Section through the lid](docs/section.png)
 
-Status: first CAD version, not yet printed. Firmware not started.
+Status: first CAD version, not yet printed. Firmware not started. Ready-made STL and 3MF files are attached to the [releases](https://github.com/fabbarix/coldbrew-stirrer/releases).
 
 **[Build guide](docs/BUILDING.md)**: what each part does, step-by-step assembly with pictures, and the wiring diagram.
 
@@ -16,7 +16,7 @@ Status: first CAD version, not yet printed. Firmware not started.
 | `cad/derived.scad` | Fixed design values, derived dimensions, sanity checks |
 | `cad/parts/` | One file per part group |
 | `cad/lib/BOSL2` | BOSL2 library (git submodule) |
-| `cad/build.sh` | Exports every part to `cad/build/*.stl` |
+| `cad/build.sh` | Exports every part to `cad/build/` as STL and 3MF |
 | `cad/render_docs.sh` | Regenerates the build-guide pictures in `docs/img/` |
 | `docs/BUILDING.md` | Build guide |
 | `firmware/` | ESP-IDF firmware (placeholder) |
@@ -39,6 +39,8 @@ Print in PETG unless noted. All parts are oriented for printing without supports
 | Part | Qty | Notes |
 | --- | --- | --- |
 | `coupon` | 1 | Print first; tune the Fit parameters until bearings and pins fit |
+| `coupon_threads` | 1 | Thread test for the collet nut and drip skirt; tunes `thread_slop` |
+| `coupon_rim` | 1 | Slice of the rim ring at the handle; checks the groove and notch on your pot |
 | `rim_ring` | 1 | Pot-specific; straddles the rim, notch keys onto the pot handle |
 | `deck` | 1 | Bearing tower, motor block, gear and electronics compartments |
 | `motor_cup` | 1 | Closed cup under the deck for the motor's encoder board and plug |

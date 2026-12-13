@@ -20,15 +20,21 @@ jobs:
           submodules: true
       - name: Install OpenSCAD
         run: sudo apt-get update && sudo apt-get install -y openscad
-      - name: Export STLs
+      - name: Export STL and 3MF
         run: cad/build.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: stl
-          path: cad/build/*.stl
-      - name: Attach STLs to the release
+          name: models
+          path: |
+            cad/build/*.stl
+            cad/build/*.3mf
+      - name: Attach models to the release
         if: startsWith(github.ref, 'refs/tags/cad-v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes cad/build/*.stl
+          cd cad/build
+          zip -q "../coldbrew-stirrer-$GITHUB_REF_NAME-stl.zip" *.stl
+          zip -q "../coldbrew-stirrer-$GITHUB_REF_NAME-3mf.zip" *.3mf
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes \
+            ../coldbrew-stirrer-*.zip *.stl *.3mf

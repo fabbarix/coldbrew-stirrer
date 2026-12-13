@@ -59,11 +59,41 @@ module coupon() {
         translate([38, 0, -1]) cylinder(d = dowel_d + shaft_clear, h = t + 2);
         translate([46, 0, -1]) cylinder(d = insert_d, h = t + 2);
     }
-    translate([36, 30, 0]) difference() {
+    translate([36, 26, 0]) difference() {
         union() {
             cylinder(d = shaft_d + 6, h = 2);
             cylinder(d = shaft_d, h = 2 + b6803_h + 2);
         }
         translate([0, 0, -1]) cylinder(d = spindle_bore, h = 20);
+    }
+}
+
+// Thread test: short copies of the two spindle threads on a base plate.
+// Print it with the real collet_nut and drip_skirt and adjust thread_slop
+// until both spin on by hand without wobble.
+module coupon_threads() {
+    cube([62, 34, 1.6]);
+    translate([18, 17, 1.6 - eps]) difference() {
+        threaded_rod(d = head_d, l = head_len, pitch = head_pitch, anchor = BOTTOM);
+        translate([0, 0, -1]) cylinder(d = spindle_bore, h = head_len + 2);
+        translate([0, 0, head_len - collet_seat_depth])
+            cylinder(d1 = spindle_bore, d2 = seat_top_d, h = collet_seat_depth + eps);
+    }
+    translate([46, 17, 1.6 - eps]) difference() {
+        threaded_rod(d = shaft_d, l = skirt_thread_len, pitch = skirt_thread_pitch, anchor = BOTTOM);
+        translate([0, 0, -1]) cylinder(d = spindle_bore, h = skirt_thread_len + 2);
+    }
+}
+
+// Rim test: the slice of the rim ring around the pot handle. Check that the
+// groove slides onto the pot wall and the notch clears the handle before
+// printing the whole ring. Adjust the Pot parameters and rim_clear.
+coupon_rim_angle = 50;
+module coupon_rim() {
+    r = ring_or + thumb_boss_t + 5;
+    translate([-(pot_ri - 12), 0, ring_plate]) rotate([180, 0, 0]) intersection() {
+        rim_ring();
+        translate([0, 0, -ring_lip_depth - 1]) linear_extrude(ring_lip_depth + ring_plate + 2)
+            polygon([[0, 0], [r, -r * tan(coupon_rim_angle / 2)], [r, r * tan(coupon_rim_angle / 2)]]);
     }
 }

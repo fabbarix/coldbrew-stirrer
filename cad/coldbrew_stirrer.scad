@@ -9,7 +9,7 @@ include <lib/BOSL2/threading.scad>
 
 /* [Part] */
 // Which part to show. "assembly" is a preview only, never print it.
-part = "assembly"; // [assembly, illustration, rim_ring, deck, motor_cup, motor_clamp, gear_cover, electronics_cover, spindle, gear, pinion, bearing_spacer, drip_skirt, collet, collet_nut, screw_knob, screw_pad, button_plunger, stand, coupon]
+part = "assembly"; // [assembly, illustration, rim_ring, deck, motor_cup, motor_clamp, gear_cover, electronics_cover, spindle, gear, pinion, bearing_spacer, drip_skirt, collet, collet_nut, screw_knob, screw_pad, button_plunger, stand, coupon, coupon_threads, coupon_rim]
 // Cut the assembly in half to see inside.
 section_view = false;
 // Show the pot, whisk, motor and bearings in the assembly.
@@ -93,4 +93,6 @@ else if (part == "screw_pad") screw_pad();
 else if (part == "button_plunger") button_plunger();
 else if (part == "stand") stand();
 else if (part == "coupon") coupon();
+else if (part == "coupon_threads") coupon_threads();
+else if (part == "coupon_rim") coupon_rim();
 else assert(false, str("Unknown part: ", part));

@@ -26,7 +26,7 @@ This guide covers what each part does, how the stirrer goes together, and how it
 | `button_plunger` | Passes a press from outside to the board's BOOT button. |
 | `screw_knob`, `screw_pad` | Knob for the M3 thumbscrew and a TPU cap for its tip, so it does not mark the pot. |
 | `stand` | Parking stand with drip tray for the lid and whisk when they are off the pot. |
-| `coupon` | Test piece for tuning the fit parameters before printing the large parts. |
+| `coupon`, `coupon_threads`, `coupon_rim` | Test pieces for bearing and pin fits, printed threads, and the rim groove, used to tune the parameters before printing the large parts. |
 
 ### Purchased parts
 
@@ -46,7 +46,13 @@ This guide covers what each part does, how the stirrer goes together, and how it
 
 ## Before you start
 
-1. Print `coupon`. Press a 6803 and the MR63ZZ into their pockets, try a dowel pin in the tight and loose holes, and set an insert. Adjust the Fit parameters and reprint until the bearings press in by hand and the pin is tight in one hole and slides in the other.
+1. Print the three test coupons and tune the parameters before committing to the large parts:
+   - `coupon`: press a 6803 and the MR63ZZ into their pockets, try a dowel pin in the tight and loose holes, set an insert, and slide a 6803 over the stub. Adjust `bearing_clear` and `shaft_clear` until the bearings press in by hand and the pin is tight in one hole and slides in the other.
+   - `coupon_threads`: print it with the real `collet_nut` and `drip_skirt`. Both should spin on by hand without wobble; adjust `thread_slop` if not.
+   - `coupon_rim`: a slice of the rim ring at the handle. It should slide onto the pot wall with the notch over the handle. Adjust the Pot parameters and `rim_clear` if it binds or rattles.
+
+   ![Test coupons](img/coupons.png)
+
 2. Print everything else in PETG (the screw pad in TPU). All parts are oriented for printing without supports. Give the spindle at least four perimeters.
 3. Measure where the RGB LED and BOOT button are on your board and set `board_led_pos` and `board_button_pos` in `cad/derived.scad` before printing the electronics cover and plunger.
 
