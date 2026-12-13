@@ -1,0 +1,63 @@
+# coldbrew-stirrer
+
+A 3D-printed motorised lid that stirs cold brew in short bursts. A metal whisk hangs through a hollow, geared spindle driven by an N20 gear motor; an ESP32-C6 runs the schedule. The model is parametric: pot and whisk dimensions are the inputs.
+
+![Section through the lid](docs/section.png)
+
+Status: first CAD version, not yet printed. Firmware not started.
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `cad/coldbrew_stirrer.scad` | Main file: parameters, part selector, assembly preview |
+| `cad/derived.scad` | Fixed design values, derived dimensions, sanity checks |
+| `cad/parts/` | One file per part group |
+| `cad/lib/BOSL2` | BOSL2 library (git submodule) |
+| `cad/build.sh` | Exports every part to `cad/build/*.stl` |
+| `firmware/` | ESP-IDF firmware (placeholder) |
+
+## Building the models
+
+```sh
+git clone --recurse-submodules https://github.com/fabbarix/coldbrew-stirrer
+cd coldbrew-stirrer
+cad/build.sh                          # all parts, default (OXO-style pot) parameters
+cad/build.sh -D pot_rim_od=150        # override any parameter
+```
+
+Needs OpenSCAD 2021.01 or newer. To explore, open `cad/coldbrew_stirrer.scad`, set `part` in the Customizer, and turn on `section_view` for a cutaway. The build fails with a message if the whisk would hit the pot wall, the gear would not fit inside the rim, or the collet would miss the whisk handle.
+
+## Parts
+
+Print in PETG unless noted. All parts are oriented for printing without supports.
+
+| Part | Qty | Notes |
+| --- | --- | --- |
+| `coupon` | 1 | Print first; tune the Fit parameters until bearings and pins fit |
+| `rim_ring` | 1 | Pot-specific; straddles the rim, notch keys onto the pot handle |
+| `deck` | 1 | Bearing tower, motor block, gear and electronics compartments |
+| `motor_cup` | 1 | Closed cup under the deck for the motor's encoder end |
+| `motor_clamp` | 1 | Holds the motor in its block |
+| `spindle` | 1 | Hollow; threaded both ends; print 4+ perimeters |
+| `gear`, `pinion` | 1 each | Herringbone, module 1, 48 and 16 teeth |
+| `bearing_spacer` | 1 | Between the two spindle bearings |
+| `drip_skirt` | 1 | Threads onto the spindle under the deck |
+| `collet`, `collet_nut` | 1 each | Collet prints as two halves |
+| `gear_cover`, `electronics_cover` | 1 each | |
+| `button_plunger` | 1 | Check `board_led_pos` / `board_button_pos` against your board first |
+| `screw_knob` | 1 | For the M3 thumbscrew |
+| `screw_pad` | 1 | TPU |
+| `stand` | 1 | Parking stand with drip tray |
+
+## Hardware
+
+- N20 gear motor, 6 V, 298:1, with hall encoder (6-wire)
+- DRV8833 driver module, ESP32-C6 mini board, 470 µF capacitor
+- 2 × stainless 6803-2RS bearings (17 × 26 × 5 mm), 1 × MR63ZZ (3 × 6 × 2.5 mm)
+- 4 × steel dowel pins 3 × 8 mm
+- M3 heat-set inserts (13) and M3 screws; one M3 × 20 socket cap screw for the thumbscrew
+
+## Licence
+
+MIT
