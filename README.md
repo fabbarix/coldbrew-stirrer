@@ -56,7 +56,7 @@ Print in PETG unless noted. All parts are oriented for printing without supports
 - DRV8833 driver module, ESP32-C6 mini board, 470 µF capacitor
 - 2 × stainless 6803-2RS bearings (17 × 26 × 5 mm), 1 × MR63ZZ (3 × 6 × 2.5 mm)
 - 4 × steel dowel pins 3 × 8 mm
-- M3 heat-set inserts (13) and M3 screws; one M3 × 20 socket cap screw for the thumbscrew
+- M3 heat-set inserts (15) and M3 screws; one M3 × 20 socket cap screw for the thumbscrew
 
 ## Licence
 
