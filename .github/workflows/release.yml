@@ -72,11 +72,12 @@ jobs:
       - name: Tag and publish
         run: |
           cd cad/build
-          zip -q "../coldbrew-stirrer-$TAG-stl.zip" *.stl
-          zip -q "../coldbrew-stirrer-$TAG-3mf.zip" *.3mf
+          for variant in fixed orbital; do
+            (cd "$variant" && zip -q "../coldbrew-stirrer-$TAG-$variant-stl.zip" *.stl \
+                           && zip -q "../coldbrew-stirrer-$TAG-$variant-3mf.zip" *.3mf)
+          done
           gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" \
-            --notes "$COMMENT" --generate-notes \
-            ../coldbrew-stirrer-*.zip
+            --notes "$COMMENT" --generate-notes coldbrew-stirrer-*.zip
 
   firmware:
     needs: parse

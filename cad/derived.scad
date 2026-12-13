@@ -65,8 +65,10 @@ whisk_head_r = whisk_head_d / 2;
 whisk_tip_z = -(pot_depth - whisk_tip_gap);
 whisk_top_z = whisk_tip_z + whisk_len;
 wall_margin = 10;
-spindle_offset = spindle_offset_override > 0 ? spindle_offset_override
+spindle_offset_raw = spindle_offset_override > 0 ? spindle_offset_override
     : min(pot_ri_at(-whisk_tip_z) - whisk_head_r - wall_margin, ring_ir - gear_or - 6);
+// The orbital gears need a whole number of millimetres between centres.
+spindle_offset = variant == "orbital" ? round(spindle_offset_raw) : spindle_offset_raw;
 spindle_pos = [-spindle_offset, 0];
 motor_pos = [-spindle_offset + gear_centres, 0];
 
@@ -85,7 +87,8 @@ collet_seat_depth = 8;
 collet_top_d = 18;
 
 // ---- Motor and gear levels ----
-gear_plane_h = 20.5;                      // underside of both gears above the deck floor
+// Fixed variant: set by the motor length. Orbital: two bearings, a 5 mm spacer and the gear hub.
+gear_plane_h = variant == "orbital" ? 2 * b6803_h + 5 + 0.8 : 20.5;
 z_gear0 = zF + gear_plane_h;
 z_face = z_gear0 - 1.5;                   // motor gearbox face
 z_motor0 = z_face - n20_len;              // lowest point of the motor (encoder connector)
@@ -132,17 +135,19 @@ assert(pot_taper >= 0 && pot_taper < 20, "Pot taper looks wrong: check the two p
 assert(spindle_offset + whisk_head_r + 5 <= pot_ri_at(-whisk_tip_z),
     str("Whisk head would run within 5 mm of the pot wall at depth. Reduce the spindle offset below ",
         pot_ri_at(-whisk_tip_z) - whisk_head_r - 5, " mm."));
-assert(spindle_offset + gear_or + gearbox_clear + wall <= ring_ir,
+assert(variant != "fixed" || spindle_offset + gear_or + gearbox_clear + wall <= ring_ir,
     "Spindle gear housing does not fit inside the rim. Reduce the spindle offset.");
 assert(whisk_handle_d + 2 <= spindle_bore && spindle_bore + 3 <= spindle_d - 2 * 0.8,
     "Whisk loop is too large to pass through the spindle bore.");
-assert(z_head1 + 3.5 <= whisk_top_z - whisk_loop_d + 0.01,
-    str("Collet sits above the gripable part of the whisk handle (collet top z=", z_head1 + 3.5,
+// The orbital turntable rides this far above the fixed variant's floor level.
+orb_dz = variant == "orbital" ? deck_floor + 0.3 : 0;
+assert(z_head1 + 3.5 + orb_dz <= whisk_top_z - whisk_loop_d + 0.01,
+    str("Collet sits above the gripable part of the whisk handle (collet top z=", z_head1 + 3.5 + orb_dz,
         ", handle top z=", whisk_top_z, "). Reduce whisk_tip_gap or use a longer whisk."));
-assert(whisk_top_z - whisk_handle_len < -4,
+assert(whisk_top_z - whisk_handle_len < -4 + orb_dz,
     "Whisk head would touch the drip skirt. Increase whisk_tip_gap.");
 assert(whisk_handle_d < collet_top_d - 6, "Whisk handle is too thick for this collet.");
-assert(elec_x1 - elec_x0 >= board_size[0] + 18, "No room for the electronics bay next to the motor.");
+assert(variant != "fixed" || elec_x1 - elec_x0 >= board_size[0] + 18, "No room for the electronics bay next to the motor.");
 
 echo(str("Pot taper: ", pot_taper, " deg per side"));
 echo(str("Spindle offset: ", spindle_offset, " mm, gear centres: ", gear_centres, " mm"));

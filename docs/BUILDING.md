@@ -1,6 +1,6 @@
 # Building the stirrer
 
-This guide covers what each part does, how the stirrer goes together, and how it is wired. The design has not been printed and test-fitted yet, so treat fits and sequences as the intended ones and expect small corrections.
+This guide covers what each part does, how the stirrer goes together, and how it is wired. It follows the fixed variant; the [orbital variant](#orbital-variant) has its own section at the end and shares the wiring. The design has not been printed and test-fitted yet, so treat fits and sequences as the intended ones and expect small corrections.
 
 ![Exploded view](img/step-00.png)
 
@@ -208,3 +208,42 @@ Notes:
 - The order of the six pins on the encoder connector differs between sellers. Go by the labels printed on the encoder board, not by wire colour.
 - The RGB LED and BOOT button are on the board itself. On C6 mini boards they are usually GPIO8 and GPIO9; confirm on yours.
 - Some DRV8833 modules tie SLP high through a solder jumper. If yours does, the GPIO18 wire is optional but harmless.
+
+## Orbital variant
+
+In the orbital variant the whisk circles the pot while it spins. The spindle rides on a turntable; the motor turns the turntable by teeth on its edge, and a planet gear on the spindle rolls inside a fixed ring gear. With a 50 RPM motor that is about 10 orbits per minute and 33 RPM at the whisk.
+
+![Orbital variant with the ring gear plate removed](img/orbital-open.png)
+
+![Section through the orbital variant](img/orbital-section.png)
+
+### Parts that differ
+
+| Part | Function |
+| --- | --- |
+| `orbital_deck` | Fixed housing. Its floor has a centring lip and a sliding track for the turntable, a shelf and pocket for the motor, and a bay for the board over the pot handle. |
+| `turntable` | Disc that carries the bearing tower 40 mm off-centre. A groove underneath rides over the deck's lip; 120 teeth on the edge take the drive. |
+| `ring_plate` | Fixed 104-tooth internal gear. Also the housing lid: a rib underneath holds the turntable down, and it carries the light window, plunger hole and motor cap. |
+| `planet` | 24-tooth gear on the spindle, driven by two flats on the shaft. Its hub rests on the upper bearing. |
+| `drive_pinion` | 24-tooth pinion. A sliding fit on the motor's D-shaft, trapped between the floor and the motor shelf. |
+| `motor_cap` | Covers the motor's upper half and encoder board and holds the motor down. |
+| `spindle`, `bearing_spacer`, `button_plunger` | Same job as in the fixed variant but different dimensions: print the orbital files. The spindle has flats in place of dowel-pin holes. |
+
+Not used: `deck`, `motor_cup`, `motor_clamp`, `gear_cover`, `electronics_cover`, `gear`, `pinion`, and the dowel pins. It takes 12 heat-set inserts and 11 M3 × 8 screws.
+
+### Assembly
+
+1. **Inserts.** Rim ring: four in the top face and one in the thumbscrew boss. Deck: one in the top of each of the five pillars. Ring gear plate: two in its top face beside the motor opening.
+2. **Deck onto rim ring.** Four M3 screws, with the board bay over the handle notch. Do this first: the screws are covered later.
+3. **Motor bearing.** Press the MR63ZZ into the pocket in the deck floor under the motor shelf.
+4. **Pinion and motor.** Hold the pinion under the shelf, then lower the motor into its pocket from above so the shaft passes through the pinion into the bearing. The encoder board overhangs along the wall, away from the turntable.
+5. **Turntable.** Fit the two 6803 bearings and the spacer into the tower. Grease the deck's track lightly with food-grade grease and lower the turntable onto the lip, meshing its teeth with the pinion.
+6. **Spindle.** Slide the planet gear onto the spindle from the bottom end, hub away from the flange, lining up the flats. Lower the spindle through the bearings, then thread the drip skirt on from below.
+7. **Electronics.** Wire as in the Wiring section. Lay the board on its rails with the USB-C socket in the opening; route the motor lead along the wall; fix the driver and capacitor with hot glue.
+8. **Ring gear plate.** Drop the button plunger into its hole from underneath, lower the plate over the motor and spindle so the planet meshes with the ring teeth, and fasten it to the pillars with five M3 screws.
+9. **Motor cap.** Two M3 screws.
+10. **Thumbscrew, whisk and pot.** As steps 8 to 10 of the fixed variant.
+
+Turn the turntable by hand before powering it: the whisk should circle freely and the nut must clear the motor cap.
+
+Keep fingers and the USB cable away from the top while it runs. The collet nut and whisk handle travel in a circle above the lid, slowly but with enough force to pinch.

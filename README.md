@@ -2,9 +2,16 @@
 
 A 3D-printed motorised lid that stirs cold brew in short bursts. A metal whisk hangs through a hollow, geared spindle driven by an N20 gear motor; an ESP32-C6 runs the schedule. The model is parametric: pot and whisk dimensions are the inputs.
 
+There are two models, sharing the rim ring, spindle, bearings, collet and electronics:
+
+| Variant | Motion | Speed with a 50 RPM motor |
+| --- | --- | --- |
+| `fixed` | The whisk spins in one place, 40 mm off-centre | about 17 RPM |
+| `orbital` | The whisk circles the pot on a turntable and spins as it goes | 10 orbits per minute, whisk about 33 RPM |
+
 ![Section through the lid](docs/section.png)
 
-Status: first CAD version, not yet printed. Firmware not started. Ready-made STL and 3MF files are attached to the [releases](https://github.com/fabbarix/coldbrew-stirrer/releases).
+Status: first CAD versions, not yet printed. Firmware not started. Ready-made STL and 3MF files are attached to the [releases](https://github.com/fabbarix/coldbrew-stirrer/releases).
 
 **[Build guide](docs/BUILDING.md)**: what each part does, step-by-step assembly with pictures, and the wiring diagram.
 
@@ -26,15 +33,18 @@ Status: first CAD version, not yet printed. Firmware not started. Ready-made STL
 ```sh
 git clone --recurse-submodules https://github.com/fabbarix/coldbrew-stirrer
 cd coldbrew-stirrer
-cad/build.sh                          # all parts, default (OXO-style pot) parameters
+cad/build.sh                          # both variants, default (OXO-style pot) parameters
+VARIANTS=orbital cad/build.sh         # one variant
 cad/build.sh -D pot_rim_od=150        # override any parameter
 ```
 
-Needs OpenSCAD 2021.01 or newer. To explore, open `cad/coldbrew_stirrer.scad`, set `part` in the Customizer, and turn on `section_view` for a cutaway. The build fails with a message if the whisk would hit the pot wall, the gear would not fit inside the rim, or the collet would miss the whisk handle.
+Needs OpenSCAD 2021.01 or newer. Files land in `cad/build/fixed/` and `cad/build/orbital/`. To explore, open `cad/coldbrew_stirrer.scad`, set `variant` and `part` in the Customizer, and turn on `section_view` for a cutaway. The build fails with a message if the whisk would hit the pot wall, the gear would not fit inside the rim, or the collet would miss the whisk handle.
 
 ## Parts
 
 Print in PETG unless noted. All parts are oriented for printing without supports.
+
+### Fixed variant
 
 | Part | Qty | Notes |
 | --- | --- | --- |
@@ -56,13 +66,26 @@ Print in PETG unless noted. All parts are oriented for printing without supports
 | `screw_pad` | 1 | TPU |
 | `stand` | 1 | Parking stand with drip tray |
 
+### Orbital variant
+
+Shared with the fixed variant: `coupon`, `coupon_threads`, `coupon_rim`, `rim_ring`, `spindle`, `bearing_spacer`, `drip_skirt`, `collet`, `collet_nut`, `button_plunger`, `screw_knob`, `screw_pad`, `stand`. The spindle, spacer and plunger differ in shape, so print them from the orbital files.
+
+| Part | Qty | Notes |
+| --- | --- | --- |
+| `orbital_deck` | 1 | Fixed housing: floor, wall, motor shelf and pocket, board bay |
+| `turntable` | 1 | Carries the spindle bearings; 120 teeth on its edge |
+| `ring_plate` | 1 | Fixed 104-tooth internal gear; closes the housing and holds the turntable down |
+| `planet` | 1 | 24-tooth gear on the spindle, driven by two flats |
+| `drive_pinion` | 1 | 24-tooth pinion on the motor shaft |
+| `motor_cap` | 1 | Covers the top of the motor and its encoder board |
+
 ## Hardware
 
 - N20 gear motor, 6 V, 298:1 or 380:1, with encoder board and 6-pin lead (30.5 mm from gearbox face to connector)
 - DRV8833 driver module, ESP32-C6 mini board, 470 µF capacitor
 - 2 × stainless 6803-2RS bearings (17 × 26 × 5 mm), 1 × MR63ZZ (3 × 6 × 2.5 mm)
-- 4 × steel dowel pins 3 × 8 mm
-- M3 heat-set inserts (15) and M3 screws; one M3 × 20 socket cap screw for the thumbscrew
+- 4 × steel dowel pins 3 × 8 mm (fixed variant only)
+- M3 heat-set inserts (15 fixed, 12 orbital) and M3 screws; one M3 × 20 socket cap screw for the thumbscrew
 
 ## Releasing
 
@@ -74,7 +97,7 @@ Push a commit to `main` whose subject line has this form and the Release workflo
 [RELEASE] [BOTH] 0.2.0 - Matching hardware and firmware
 ```
 
-`CAD` creates the tag `cad-v<version>` with two zip bundles attached (STL and 3MF); `FW` creates `fw-v<version>`; `BOTH` creates both. The version must be `x.y.z`. An empty commit works: `git commit --allow-empty -m "[RELEASE] [CAD] 0.1.0 - ..."`. Firmware releases will fail until there is firmware to build.
+`CAD` creates the tag `cad-v<version>` with four zip bundles attached (STL and 3MF for each variant); `FW` creates `fw-v<version>`; `BOTH` creates both. The version must be `x.y.z`. An empty commit works: `git commit --allow-empty -m "[RELEASE] [CAD] 0.1.0 - ..."`. Firmware releases will fail until there is firmware to build.
 
 ## Licence
 

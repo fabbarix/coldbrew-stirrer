@@ -7,13 +7,27 @@ flange_straight = 3;
 key_hole_depth = 3;
 shaft_d = spindle_d - 0.1;
 inner_race_d = 19.5;                      // rides on the 6803 inner race only
+flat_w = spindle_d - 2;                   // across the flats of the orbital gear seat
+
+// Shaft between the lower bearing and the flange. In the orbital variant the
+// part above the upper bearing carries two flats that drive the planet gear.
+module shaft_section() {
+    h = z_gear1 - zF + 2 * eps;
+    if (variant == "orbital") intersection() {
+        cylinder(d = shaft_d, h = h);
+        union() {
+            cylinder(d = shaft_d + 1, h = z_brg_hi1 - zF);
+            translate([-shaft_d, -flat_w / 2, 0]) cube([2 * shaft_d, flat_w, h]);
+        }
+    } else cylinder(d = shaft_d, h = h);
+}
 
 module spindle() {
     difference() {
         union() {
             translate([0, 0, z_sp0])
                 threaded_rod(d = shaft_d, l = skirt_thread_len, pitch = skirt_thread_pitch, anchor = BOTTOM);
-            translate([0, 0, zF - eps]) cylinder(d = shaft_d, h = z_gear1 - zF + 2 * eps);
+            translate([0, 0, zF - eps]) shaft_section();
             translate([0, 0, z_gear1]) cylinder(d = flange_d, h = flange_straight);
             translate([0, 0, z_gear1 + flange_straight - eps])
                 cylinder(d1 = flange_d, d2 = head_d, h = flange_h - flange_straight + eps);
@@ -25,8 +39,8 @@ module spindle() {
         // conical collet seat
         translate([0, 0, z_head1 - collet_seat_depth])
             cylinder(d1 = spindle_bore, d2 = collet_top_d + 0.4, h = collet_seat_depth + eps);
-        // dowel pins keying the gear
-        for (s = [-1, 1]) translate([s * key_r, 0, z_gear1 - eps])
+        // fixed: dowel pins keying the gear
+        if (variant == "fixed") for (s = [-1, 1]) translate([s * key_r, 0, z_gear1 - eps])
             cylinder(d = dowel_d - 0.05, h = key_hole_depth);
     }
 }

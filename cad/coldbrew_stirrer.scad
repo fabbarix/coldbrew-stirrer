@@ -8,8 +8,10 @@ include <lib/BOSL2/gears.scad>
 include <lib/BOSL2/threading.scad>
 
 /* [Part] */
+// "fixed": whisk spins in one place. "orbital": whisk circles the pot while spinning.
+variant = "fixed"; // [fixed, orbital]
 // Which part to show. "assembly" is a preview only, never print it.
-part = "assembly"; // [assembly, illustration, rim_ring, deck, motor_cup, motor_clamp, gear_cover, electronics_cover, spindle, gear, pinion, bearing_spacer, drip_skirt, collet, collet_nut, screw_knob, screw_pad, button_plunger, stand, coupon, coupon_threads, coupon_rim]
+part = "assembly"; // [assembly, illustration, rim_ring, deck, motor_cup, motor_clamp, gear_cover, electronics_cover, spindle, gear, pinion, bearing_spacer, drip_skirt, collet, collet_nut, screw_knob, screw_pad, button_plunger, stand, coupon, coupon_threads, coupon_rim, orbital_deck, turntable, ring_plate, planet, drive_pinion, motor_cap]
 // Cut the assembly in half to see inside.
 section_view = false;
 // Show the pot, whisk, motor and bearings in the assembly.
@@ -70,10 +72,24 @@ include <parts/deck.scad>
 include <parts/drivetrain.scad>
 include <parts/covers.scad>
 include <parts/accessories.scad>
+include <parts/orbital.scad>
 include <assembly.scad>
 include <illustrations.scad>
 
-if (part == "assembly") assembly();
+fixed_only = ["deck", "motor_cup", "motor_clamp", "gear_cover", "electronics_cover", "gear", "pinion", "illustration"];
+orbital_only = ["orbital_deck", "turntable", "ring_plate", "planet", "drive_pinion", "motor_cap"];
+assert(!(variant == "orbital" && in_list(part, fixed_only)), str("Part '", part, "' belongs to the fixed variant."));
+assert(!(variant == "fixed" && in_list(part, orbital_only)), str("Part '", part, "' belongs to the orbital variant."));
+assert(variant == "fixed" || variant == "orbital", "variant must be \"fixed\" or \"orbital\"");
+
+if (part == "assembly") { if (variant == "orbital") orbital_assembly(); else assembly(); }
+else if (part == "orbital_deck") orbital_deck();
+else if (part == "turntable") turntable_print();
+else if (part == "ring_plate") ring_plate_print();
+else if (part == "planet") planet();
+else if (part == "drive_pinion") drive_pinion();
+else if (part == "motor_cap") motor_cap_print();
+else if (part == "button_plunger" && variant == "orbital") orbital_button_plunger();
 else if (part == "illustration") illustration(illustration_step);
 else if (part == "rim_ring") rim_ring_print();
 else if (part == "deck") deck();
